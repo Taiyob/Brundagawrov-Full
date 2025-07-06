@@ -1,0 +1,200 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                            String     @id @default(uuid())
+  planId                        String?
+  email                         String     @unique
+  password                      String
+  role                          UserRole   @default(USER)
+  needPasswordChange            Boolean    @default(true)
+  status                        UserStatus @default(ACTIVE)
+  otp                           String?
+  otpExpiry                     DateTime?
+  isEmailVerified               Boolean    @default(false)
+  emailVerificationToken        String?
+  emailVerificationTokenExpires DateTime?
+
+  userProfile         UserProfile?
+  task                Task[]
+  review              Review[]
+  payment             Payment[]
+  message             Message[]
+  monthlyRequestCount Int          @default(0)
+  monthlyResetAt      DateTime?
+
+  plan Plan? @relation(fields: [planId], references: [id])
+
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  AIChat       AIChat[]
+  Conversation Conversation[]
+
+  @@map("users")
+}
+
+model UserProfile {
+  id            String  @id @default(uuid())
+  name          String
+  email         String  @unique
+  profilePhoto  String?
+  contactNumber String
+  isDeleted     Boolean @default(false)
+
+  user User @relation(fields: [email], references: [email])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("user_profile")
+}
+
+model AIChat {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  businessIdea String
+  response     String?
+  status       Status   @default(PROCESSING)
+  expireAt     DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  sessionId    String   @default("")
+  isFollowUp   Boolean  @default(false)
+  parentId     String?
+  parent       AIChat?  @relation("MessageThread", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children     AIChat[] @relation("MessageThread")
+
+  @@index([userId])
+  @@index([sessionId])
+  @@index([parentId])
+  @@map("ai_chats")
+}
+
+model Conversation {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  title      String
+  preview    String?
+  content    String   @default("")
+  isFavorite Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("conversations")
+}
+
+enum Status {
+  PROCESSING
+  COMPLETED
+  FAILED
+  DELETED
+}
+
+model Task {
+  id          String  @id @default(uuid())
+  userId      String
+  title       String
+  content     String?
+  isFavorite  Boolean @default(false)
+  isScheduled Boolean @default(false)
+  isPublic    Boolean @default(false)
+  rating      Float?
+
+  message Message[]
+  review  Review?
+
+  user User @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("tasks")
+}
+
+model Message {
+  id      String @id @default(uuid())
+  userId  String
+  taskId  String
+  role    String // "user" | "assistant"
+  content String
+
+  user User @relation(fields: [userId], references: [id])
+  task Task @relation(fields: [taskId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("messages")
+}
+
+model Review {
+  id      String @id @default(uuid())
+  userId  String
+  taskId  String @unique
+  rating  Float
+  comment String
+
+  user User @relation(fields: [userId], references: [id])
+  task Task @relation(fields: [taskId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("reviews")
+}
+
+model Plan {
+  id         String  @id @default(uuid())
+  name       String
+  tokenLimit Int
+  price      Float
+  isActive   Boolean @default(true)
+
+  user    User[]
+  payment Payment[]
+
+  @@map("plans")
+}
+
+model Payment {
+  id                 String        @id @default(uuid())
+  userId             String
+  planId             String?
+  amount             Float
+  transactionId      String        @unique
+  status             PaymentStatus @default(UNPAID)
+  paymentGatewayData Json?
+
+  user User  @relation(fields: [userId], references: [id])
+  plan Plan? @relation(fields: [planId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("payments")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  USER
+}
+
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+  DELETED
+}
+
+enum PaymentStatus {
+  PAID
+  UNPAID
+}

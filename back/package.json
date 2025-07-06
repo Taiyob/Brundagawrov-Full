@@ -1,0 +1,56 @@
+{
+  "name": "brundagowrav",
+  "version": "1.0.0",
+  "description": "Ai_web",
+  "keywords": [
+    "AI",
+    "Web",
+    "brundagowrav"
+  ],
+  "license": "ISC",
+  "author": "SM Tech",
+  "type": "commonjs",
+  "main": "src/server.ts",
+  "scripts": {
+    "dev": "node init && ts-node-dev --respawn --transpile-only src/server.ts",
+    "build": "node init && tsc",
+    "seed": "ts-node-dev --respawn --transpile-only src/seed.ts"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.2",
+    "@types/cookie-parser": "^1.4.8",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.13.17",
+    "@types/nodemailer": "^6.4.17",
+    "@types/uuid": "^10.0.0",
+    "@types/ws": "^8.18.1",
+    "prisma": "^6.11.1",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.8.2"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.11.1",
+    "axios": "^1.10.0",
+    "bcrypt": "^5.1.1",
+    "cloudinary": "^2.6.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "date-fns": "^4.1.0",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "http-status": "^2.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.2",
+    "node-cron": "^4.0.5",
+    "nodemailer": "^6.10.0",
+    "socket.io": "^4.8.1",
+    "sslcommerz-lts": "^1.1.0",
+    "uuid": "^11.1.0",
+    "ws": "^8.18.3",
+    "zod": "^3.24.2"
+  }
+}
